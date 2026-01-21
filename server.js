@@ -164,6 +164,153 @@ class AnimationGenerator {
     return frame;
   }
 
+  // New animations
+  spiral(time) {
+    const frame = this.createFrame();
+    const centerX = this.width / 2;
+    const centerY = this.height / 2;
+    
+    for (let i = 0; i < 200; i++) {
+      const angle = time * 0.02 + i * 0.05;
+      const radius = (time * 0.1 + i * 0.3) % Math.max(this.width, this.height);
+      const x = Math.floor(centerX + Math.cos(angle) * radius);
+      const y = Math.floor(centerY + Math.sin(angle) * radius);
+      
+      if (x >= 0 && x < this.width && y >= 0 && y < this.height) {
+        const hue = (angle / (Math.PI * 2)) % 1;
+        frame[y][x] = this.hsvToRgb(hue, 1, 0.8);
+      }
+    }
+    return frame;
+  }
+
+  neon(time) {
+    const frame = this.createFrame();
+    for (let y = 0; y < this.height; y++) {
+      for (let x = 0; x < this.width; x++) {
+        const wave = Math.sin((x + time) * 0.05) * Math.cos((y + time * 0.5) * 0.05);
+        const intensity = Math.abs(wave);
+        const hue = (x / this.width + time * 0.01) % 1;
+        
+        frame[y][x] = {
+          r: Math.floor(intensity * 255 * Math.sin(hue * Math.PI)),
+          g: Math.floor(intensity * 200),
+          b: Math.floor(intensity * 255 * Math.cos(hue * Math.PI))
+        };
+      }
+    }
+    return frame;
+  }
+
+  aurora(time) {
+    const frame = this.createFrame();
+    for (let y = 0; y < this.height; y++) {
+      for (let x = 0; x < this.width; x++) {
+        const val = Math.sin(x * 0.03 + time * 0.02) * 0.5 + 0.5;
+        const verticalWave = Math.sin(y * 0.05 + time * 0.01);
+        const intensity = val * (0.5 + verticalWave * 0.5);
+        
+        frame[y][x] = {
+          r: Math.floor(intensity * 150),
+          g: Math.floor(intensity * 200),
+          b: Math.floor(intensity * 255)
+        };
+      }
+    }
+    return frame;
+  }
+
+  liquid(time) {
+    const frame = this.createFrame();
+    for (let y = 0; y < this.height; y++) {
+      for (let x = 0; x < this.width; x++) {
+        const dx = x - this.width / 2;
+        const dy = y - this.height / 2;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        
+        const wave = Math.sin(dist * 0.1 - time * 0.05) * Math.cos(time * 0.03);
+        const intensity = (wave + 1) / 2;
+        const hue = ((Math.atan2(dy, dx) / Math.PI + 1) / 2 + time * 0.01) % 1;
+        const rgb = this.hsvToRgb(hue, 0.7, intensity);
+        
+        frame[y][x] = rgb;
+      }
+    }
+    return frame;
+  }
+
+  cascade(time) {
+    const frame = this.createFrame();
+    const drops = 50;
+    
+    for (let i = 0; i < drops; i++) {
+      const startX = Math.floor((i / drops) * this.width);
+      const yPos = Math.floor((time * 0.2 + i * 0.5) % this.height);
+      
+      for (let trail = 0; trail < 10; trail++) {
+        const y = (yPos - trail) % this.height;
+        if (y >= 0 && y < this.height) {
+          const brightness = 1 - (trail / 10);
+          const hue = ((i / drops + time * 0.01) % 1);
+          const rgb = this.hsvToRgb(hue, 1, brightness);
+          frame[y][startX] = rgb;
+        }
+      }
+    }
+    return frame;
+  }
+
+  ripple(time) {
+    const frame = this.createFrame();
+    const centerX = this.width / 2;
+    const centerY = this.height / 2;
+    
+    for (let y = 0; y < this.height; y++) {
+      for (let x = 0; x < this.width; x++) {
+        const dx = x - centerX;
+        const dy = y - centerY;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        
+        const ripple = Math.sin(dist * 0.1 - time * 0.1) * Math.exp(-dist / (this.width / 3));
+        const intensity = Math.max(0, ripple);
+        
+        frame[y][x] = {
+          r: Math.floor(intensity * 255),
+          g: Math.floor(intensity * 150),
+          b: Math.floor(intensity * 200)
+        };
+      }
+    }
+    return frame;
+  }
+
+  noise(time) {
+    const frame = this.createFrame();
+    for (let y = 0; y < this.height; y++) {
+      for (let x = 0; x < this.width; x++) {
+        const value = Math.sin(x * 0.1) * Math.cos(y * 0.1) * Math.sin(time * 0.01);
+        const hue = (value + 1) / 2;
+        const brightness = Math.abs(value);
+        const rgb = this.hsvToRgb(hue, 0.8, brightness);
+        frame[y][x] = rgb;
+      }
+    }
+    return frame;
+  }
+
+  strobe(time) {
+    const frame = this.createFrame();
+    const intensity = Math.abs(Math.sin(time * 0.05));
+    const color = this.hsvToRgb((time * 0.002) % 1, 1, intensity);
+    
+    for (let y = 0; y < this.height; y++) {
+      for (let x = 0; x < this.width; x++) {
+        frame[y][x] = color;
+      }
+    }
+    return frame;
+  }
+
   hsvToRgb(h, s, v) {
     const c = v * s;
     const x = c * (1 - Math.abs((h * 6) % 2 - 1));
@@ -196,7 +343,15 @@ app.get('/api/animations', (req, res) => {
     { id: 'waves', name: 'Waves', description: 'Ocean wave effect' },
     { id: 'matrix', name: 'Matrix', description: 'The Matrix code rain' },
     { id: 'pulse', name: 'Pulse', description: 'Radial pulse from center' },
-    { id: 'confetti', name: 'Confetti', description: 'Colorful particle burst' }
+    { id: 'confetti', name: 'Confetti', description: 'Colorful particle burst' },
+    { id: 'spiral', name: 'Spiral', description: 'Rotating spiral pattern' },
+    { id: 'neon', name: 'Neon', description: 'Neon wave interference' },
+    { id: 'aurora', name: 'Aurora', description: 'Northern lights effect' },
+    { id: 'liquid', name: 'Liquid', description: 'Liquid metal waves' },
+    { id: 'cascade', name: 'Cascade', description: 'Cascading drops' },
+    { id: 'ripple', name: 'Ripple', description: 'Water ripple effect' },
+    { id: 'noise', name: 'Noise', description: 'Colorful noise pattern' },
+    { id: 'strobe', name: 'Strobe', description: 'Color strobing effect' }
   ]);
 });
 
