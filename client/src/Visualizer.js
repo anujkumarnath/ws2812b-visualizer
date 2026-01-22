@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import axios from 'axios';
+import { AnimationGenerator } from './AnimationGenerator';
 import './Visualizer.css';
 
 const Visualizer = () => {
   const canvasRef = useRef(null);
+  const generatorRef = useRef(new AnimationGenerator(160, 90));
   const [animations, setAnimations] = useState([]);
   const [selectedAnimation, setSelectedAnimation] = useState('rainbow');
   const [isPlaying, setIsPlaying] = useState(true);
@@ -22,9 +23,7 @@ const Visualizer = () => {
   }, [selectedAnimation]);
 
   useEffect(() => {
-    axios.get('/api/animations').then(res => {
-      setAnimations(res.data);
-    });
+    setAnimations(generatorRef.current.getAnimations());
   }, []);
 
   useEffect(() => {
@@ -35,64 +34,52 @@ const Visualizer = () => {
     if (!ctx) return;
 
     let animationId;
-    let abortController = new AbortController();
     const currentAnimationRef = { animation: selectedAnimation };
 
-    const animate = async () => {
+    const animate = () => {
       if (isPlaying) {
-        try {
-          const response = await axios.get(
-            `/api/frame/${selectedAnimation}/${Math.floor(timeRef.current)}`,
-            { signal: abortController.signal }
-          );
-          
-          // Only render if this is still the current animation
-          if (currentAnimationRef.animation !== selectedAnimation) {
-            return;
-          }
-          
-          const { frame, width, height } = response.data;
+        // Only render if this is still the current animation
+        if (currentAnimationRef.animation !== selectedAnimation) {
+          return;
+        }
+        
+        const generator = generatorRef.current;
+        const frame = generator[selectedAnimation](Math.floor(timeRef.current));
+        const width = generator.width;
+        const height = generator.height;
 
-          // Clear canvas with black
-          ctx.fillStyle = '#000000';
-          ctx.fillRect(0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT);
+        // Clear canvas with black
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT);
 
-          // Draw LEDs
-          const ledWidth = DISPLAY_WIDTH / width;
-          const ledHeight = DISPLAY_HEIGHT / height;
-          const gap = 0.5;
+        // Draw LEDs
+        const ledWidth = DISPLAY_WIDTH / width;
+        const ledHeight = DISPLAY_HEIGHT / height;
+        const gap = 0.5;
 
-          // Disable shadow for faster rendering
-          ctx.shadowBlur = 0;
-          
-          for (let y = 0; y < height; y++) {
-            for (let x = 0; x < width; x++) {
-              const pixel = frame[y][x];
-              if (!pixel) continue;
-              
-              const r = Math.max(0, Math.min(255, Math.floor(pixel.r * brightness)));
-              const g = Math.max(0, Math.min(255, Math.floor(pixel.g * brightness)));
-              const b = Math.max(0, Math.min(255, Math.floor(pixel.b * brightness)));
+        for (let y = 0; y < height; y++) {
+          for (let x = 0; x < width; x++) {
+            const pixel = frame[y][x];
+            if (!pixel) continue;
+            
+            const r = Math.max(0, Math.min(255, Math.floor(pixel.r * brightness)));
+            const g = Math.max(0, Math.min(255, Math.floor(pixel.g * brightness)));
+            const b = Math.max(0, Math.min(255, Math.floor(pixel.b * brightness)));
 
-              // Skip black pixels for performance
-              if (r === 0 && g === 0 && b === 0) continue;
+            // Skip black pixels for performance
+            if (r === 0 && g === 0 && b === 0) continue;
 
-              ctx.fillStyle = `rgb(${r},${g},${b})`;
-              ctx.fillRect(
-                Math.round(x * ledWidth + gap),
-                Math.round(y * ledHeight + gap),
-                Math.round(ledWidth - gap * 2),
-                Math.round(ledHeight - gap * 2)
-              );
-            }
-          }
-
-          timeRef.current += speed;
-        } catch (error) {
-          if (error.code !== 'ERR_CANCELED') {
-            console.error('Error fetching frame:', error);
+            ctx.fillStyle = `rgb(${r},${g},${b})`;
+            ctx.fillRect(
+              Math.round(x * ledWidth + gap),
+              Math.round(y * ledHeight + gap),
+              Math.round(ledWidth - gap * 2),
+              Math.round(ledHeight - gap * 2)
+            );
           }
         }
+
+        timeRef.current += speed;
       } else {
         // Draw black when paused
         ctx.fillStyle = '#000000';
@@ -108,7 +95,6 @@ const Visualizer = () => {
       if (animationId) {
         cancelAnimationFrame(animationId);
       }
-      abortController.abort();
     };
   }, [selectedAnimation, isPlaying, speed, brightness]);
 

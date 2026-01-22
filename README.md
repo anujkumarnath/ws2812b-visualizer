@@ -25,7 +25,7 @@ A beautiful, real-time LED matrix visualizer for WS2812B addressable LEDs with s
 - 160x90 LED Matrix (14,400 LEDs)
 - 1600x900px Display Resolution
 - 60 FPS Animation Engine
-- Real-time WebGL Rendering
+- Client-side Animation Generation (Zero Network Latency)
 - Responsive Design
 
 ## Prerequisites
@@ -34,68 +34,43 @@ A beautiful, real-time LED matrix visualizer for WS2812B addressable LEDs with s
 
 ## Installation & Setup
 
-1. **Navigate to the project directory:**
+1. **Install dependencies:**
 ```bash
-cd ws2812b-visualizer
+npm install && cd client && npm install && cd ..
 ```
 
-2. **Install dependencies:**
+2. **Start the application:**
 ```bash
-npm install
-cd client && npm install && cd ..
+npm run dev
 ```
 
-3. **Start the application:**
-
-   **Option A: Development Mode (Client & Server separately)**
-   ```bash
-   npm run dev
-   ```
-
-   **Option B: Production Mode (Server only)**
-   ```bash
-   npm install --production
-   npm start
-   ```
-
-4. **Open in browser:**
-   - Navigate to `http://localhost:3001`
-   - The application will automatically start the visualizer
+3. **Open in browser:**
+   - Navigate to `http://localhost:3000`
+   - Animations generate locally with zero network latency
 
 ## Project Structure
 
 ```
 ws2812b/
-├── server.js                    # Express backend with animation engine
-├── package.json                 # Root dependencies
+├── package.json                 # Root config (points to client)
 └── client/
     ├── package.json             # React frontend dependencies
     ├── public/
     │   └── index.html           # Main HTML file
     └── src/
-        ├── App.js               # Main React component
-        ├── App.css              # Global styles
-        ├── Visualizer.js        # Visualizer component
-        ├── Visualizer.css       # Visualizer styles
+        ├── AnimationGenerator.js # All 8 animations (local execution)
+        ├── Visualizer.js        # Main visualizer component
+        ├── Visualizer.css       # Styles
         └── index.js             # React entry point
 ```
 
-## API Endpoints
+## Architecture
 
-### Get Available Animations
-```
-GET /api/animations
-```
-Returns list of all available animations with descriptions.
-
-### Get Animation Frame
-```
-GET /api/frame/:animation/:time
-```
-- `animation` - Animation name (e.g., 'rainbow', 'fire')
-- `time` - Frame time index
-
-Returns RGB frame data for the LED matrix.
+**100% Client-Side Execution**
+- All animations generate locally using pure JavaScript
+- No REST API calls - instant frame rendering
+- AnimationGenerator class provides all 8 animations
+- Canvas 2D API renders to 1600x900px display
 
 ## Animation Details
 
@@ -122,16 +97,17 @@ Each animation is generated algorithmically:
 
 ## Performance
 
-- Backend processes frame generation in real-time
-- Frontend uses Canvas 2D API with optimized rendering
+- Pure JavaScript animation generation (no server latency)
+- Canvas 2D API with optimized rendering
 - Smooth 60 FPS animation at 1600x900 resolution
 - Minimal CPU usage with efficient algorithms
+- Instant response to animation changes
 
 ## Customization
 
 ### Add New Animations
 
-Edit `server.js` and add a new method to the `AnimationGenerator` class:
+Edit `client/src/AnimationGenerator.js` and add a new method:
 
 ```javascript
 myAnimation(time) {
@@ -141,7 +117,7 @@ myAnimation(time) {
 }
 ```
 
-Then add it to the animations list in the `/api/animations` endpoint.
+Then add it to the array in `getAnimations()` method.
 
 ## Browser Compatibility
 

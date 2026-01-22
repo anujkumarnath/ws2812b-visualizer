@@ -2,19 +2,10 @@
   "name": "ws2812b-visualizer",
   "version": "1.0.0",
   "description": "Beautiful WS2812B Matrix LED Visualizer",
-  "main": "server.js",
   "scripts": {
-    "dev": "concurrently \"npm run server\" \"npm run client\"",
-    "server": "node server.js",
-    "client": "cd client && npm start",
-    "build": "cd client && npm run build",
-    "start": "node server.js"
+    "dev": "cd client && npm start",
+    "start": "cd client && npm start",
+    "build": "cd client && npm run build"
   },
-  "dependencies": {
-    "express": "^4.18.2",
-    "cors": "^2.8.5"
-  },
-  "devDependencies": {
-    "concurrently": "^8.0.1"
-  }
+  "devDependencies": {}
 }
