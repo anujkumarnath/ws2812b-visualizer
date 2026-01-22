@@ -36,7 +36,7 @@ A beautiful, real-time LED matrix visualizer for WS2812B addressable LEDs with s
 
 1. **Navigate to the project directory:**
 ```bash
-cd /home/anuj/ai/ws2812b
+cd ws2812b-visualizer
 ```
 
 2. **Install dependencies:**
@@ -111,6 +111,14 @@ Each animation is generated algorithmically:
 - **Matrix**: Digital rain effect with decay
 - **Pulse**: Distance-based radial expansion
 - **Confetti**: Pseudo-random particle generation
+- **Spiral**: Rotating spiral with rainbow colors
+- **Neon**: Wave interference patterns
+- **Aurora**: Northern lights simulation
+- **Liquid**: Radial liquid metal effect
+- **Cascade**: Falling particle trails
+- **Ripple**: Expanding radial ripples
+- **Noise**: Perlin noise patterns
+- **Strobe**: Color flashing effect
 
 ## Performance
 
@@ -146,9 +154,9 @@ Then add it to the animations list in the `/api/animations` endpoint.
 
 MIT License - Feel free to use for personal or commercial projects.
 
-## Author
+## Note
 
-Created with ❤️ as an electronics & frontend design showcase.
+Vibe coded - creative visualization project built for fun.
 
 ---
 
